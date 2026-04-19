@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TrendsList } from "@/features/analytics/TrendsList";
+import { TrendsView } from "@/features/analytics/TrendsView";
 
 export const metadata: Metadata = {
   title: "Trend Predictions — PulseIQ",
@@ -15,12 +15,13 @@ export default function TrendsPage() {
             AI-forecasted emerging product and market trends for your organization.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-[#7C3AED]/10 border border-[#7C3AED]/20 rounded-full px-3 py-1.5">
+        <div className="flex items-center gap-2 bg-[#7C3AED]/10 border border-[#7C3AED]/20 rounded-full px-3 py-1.5 shrink-0">
           <span className="h-1.5 w-1.5 rounded-full bg-[#7C3AED]" aria-hidden="true" />
           <span className="text-[12px] font-medium text-[#7C3AED]">GPT-4o powered</span>
         </div>
       </div>
-      <TrendsList />
+
+      <TrendsView />
     </div>
   );
 }

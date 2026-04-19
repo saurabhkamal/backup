@@ -49,8 +49,10 @@ Top products by growth: {top_products}
 Category performance: {category_data}
 Consumer event patterns: {event_patterns}
 
-Return a JSON array of trend predictions. Schema per trend:
+Return a JSON object with key "trends" containing an array of trend predictions. Schema per trend:
 {{ "title": str, "description": str, "category": str, "confidence": float (0-1), "signal_strength": "high"|"medium"|"low", "horizon_days": int }}
+
+Example: {{"trends": [{{"title": "...", "description": "...", "category": "...", "confidence": 0.8, "signal_strength": "high", "horizon_days": 30}}]}}
 
 Limit to {max_trends} most significant trends.
 """
@@ -67,8 +69,10 @@ Behavior analysis summary: {behavior_summary}
 Trend predictions: {trends}
 Sentiment overview: positive={positive_pct}%, neutral={neutral_pct}%, negative={negative_pct}%
 
-Generate a JSON array of marketing and sales recommendations. Schema per item:
+Return a JSON object with key "recommendations" containing an array of marketing and sales recommendations. Schema per item:
 {{ "type": "marketing"|"sales"|"product"|"retention", "priority": "high"|"medium"|"low", "title": str, "description": str, "supporting_data": dict }}
+
+Example: {{"recommendations": [{{"type": "marketing", "priority": "high", "title": "...", "description": "...", "supporting_data": {{}}}}]}}
 
 Limit to {max_recommendations} highest-priority recommendations.
 """

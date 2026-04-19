@@ -1,16 +1,13 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDate, formatRelativeTime } from "@/lib/utils";
+import { adminService } from "@/services/admin.service";
+import { authService } from "@/services/auth.service";
 import type { DataSource } from "@/types";
-
-const DEMO_SOURCES: DataSource[] = [
-  { id: "1", name: "Shopify Sales Feed", type: "webhook", status: "active", organizationId: "org-1", lastSyncAt: "2026-04-04T08:00:00Z", createdAt: "2026-01-10T10:00:00Z" },
-  { id: "2", name: "Monthly CSV Upload", type: "csv_upload", status: "active", organizationId: "org-1", lastSyncAt: "2026-04-01T12:00:00Z", createdAt: "2026-01-15T10:00:00Z" },
-  { id: "3", name: "CRM REST API", type: "rest_api", status: "error", organizationId: "org-1", lastSyncAt: "2026-04-03T06:00:00Z", createdAt: "2026-02-05T10:00:00Z" },
-  { id: "4", name: "Review Scraper Feed", type: "webhook", status: "paused", organizationId: "org-1", createdAt: "2026-03-01T10:00:00Z" },
-];
 
 const STATUS_STYLES: Record<DataSource["status"], string> = {
   active: "bg-[#2D9E6B]/10 text-[#2D9E6B]",
@@ -25,12 +22,75 @@ const TYPE_LABELS: Record<DataSource["type"], string> = {
 };
 
 export function DataSourcesList() {
+  const [sources, setSources] = useState<DataSource[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    const session = authService.getSession();
+    if (!session) return;
+    setIsLoading(true);
+    setError("");
+    try {
+      const data = await adminService.listDataSources(session.orgId);
+      setSources(data);
+    } catch {
+      setError("Failed to load data sources.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleStatusChange(source: DataSource, newStatus: "active" | "paused") {
+    const session = authService.getSession();
+    if (!session) return;
+    try {
+      await adminService.updateDataSource(source.id, { status: newStatus }, session.orgId);
+      await load();
+    } catch {
+      alert("Failed to update data source status.");
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-end">
+          <Button variant="primary" size="sm" disabled>+ Add Data Source</Button>
+        </div>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Card key={i}>
+            <Skeleton className="h-5 w-48 mb-2" />
+            <Skeleton className="h-4 w-72" />
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button variant="primary" size="sm">+ Add Data Source</Button>
       </div>
-      {DEMO_SOURCES.map((source) => (
+
+      {error && (
+        <div className="px-3 py-2.5 rounded-[6px] bg-[#CC3333]/8 border border-[#CC3333]/30 text-[13px] text-[#CC3333]">
+          {error}
+        </div>
+      )}
+
+      {sources.length === 0 && !error && (
+        <Card>
+          <div className="py-8 text-center text-[14px] text-[#8A8A8A]">
+            No data sources configured yet.
+          </div>
+        </Card>
+      )}
+
+      {sources.map((source) => (
         <Card key={source.id}>
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
@@ -50,9 +110,9 @@ export function DataSourcesList() {
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm">Configure</Button>
-              {source.status === "error" && <Button variant="danger" size="sm">Retry</Button>}
-              {source.status === "active" && <Button variant="secondary" size="sm">Pause</Button>}
-              {source.status === "paused" && <Button variant="secondary" size="sm">Resume</Button>}
+              {source.status === "error" && <Button variant="danger" size="sm" onClick={() => handleStatusChange(source, "active")}>Retry</Button>}
+              {source.status === "active" && <Button variant="secondary" size="sm" onClick={() => handleStatusChange(source, "paused")}>Pause</Button>}
+              {source.status === "paused" && <Button variant="secondary" size="sm" onClick={() => handleStatusChange(source, "active")}>Resume</Button>}
             </div>
           </div>
         </Card>

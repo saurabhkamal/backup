@@ -146,7 +146,7 @@ async def get_audit_logs(
     offset = (page - 1) * page_size
     rows, total = await repo.get_by_org(current_user.org_id, offset=offset, limit=page_size)
     return PaginatedResponse(
-        data=[AuditLogResponse.model_validate(r) for r in rows],
+        data=[AuditLogResponse.model_validate(r) for r in rows],  # rows are dicts
         meta=PaginationMeta(
             page=page, page_size=page_size, total=total,
             total_pages=math.ceil(total / page_size),

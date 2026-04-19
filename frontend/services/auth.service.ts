@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api-client";
 import type { User } from "@/types";
 
 const TOKEN_KEY = "piq_access_token";
+const REFRESH_KEY = "piq_refresh_token";
 const USER_KEY = "piq_user";
 
 export interface AuthTokenResponse {
@@ -56,6 +57,7 @@ export const authService = {
   logout(): void {
     if (typeof window === "undefined") return;
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem(USER_KEY);
   },
 
@@ -79,8 +81,19 @@ export const authService = {
     return !!this.getToken();
   },
 
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    const user = this.getUser();
+    if (!user) throw new Error("Not authenticated.");
+    await apiClient.post("/auth/change-password", {
+      email: user.email,
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  },
+
   _storeSession(res: AuthTokenResponse): void {
     localStorage.setItem(TOKEN_KEY, res.access_token);
+    if (res.refresh_token) localStorage.setItem(REFRESH_KEY, res.refresh_token);
     localStorage.setItem(USER_KEY, JSON.stringify(toUser(res.user)));
   },
 };

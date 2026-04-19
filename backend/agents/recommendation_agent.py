@@ -50,9 +50,10 @@ class RecommendationAgent(BaseAgent):
             task_type="recommendation_generation",
         )
 
-        parsed = self._parse_json(raw, fallback=[])
+        parsed = self._parse_json(raw, fallback={})
+        items = parsed.get("recommendations", []) if isinstance(parsed, dict) else (parsed if isinstance(parsed, list) else [])
         results: list[RecommendationOutput] = []
-        for item in parsed if isinstance(parsed, list) else []:
+        for item in items:
             try:
                 results.append(RecommendationOutput(
                     type=item.get("type", "marketing"),

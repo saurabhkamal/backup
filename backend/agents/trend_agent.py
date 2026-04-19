@@ -50,9 +50,10 @@ class TrendPredictionAgent(BaseAgent):
             task_type="trend_prediction",
         )
 
-        parsed = self._parse_json(raw, fallback=[])
+        parsed = self._parse_json(raw, fallback={})
+        items = parsed.get("trends", []) if isinstance(parsed, dict) else (parsed if isinstance(parsed, list) else [])
         results: list[TrendOutput] = []
-        for item in parsed if isinstance(parsed, list) else []:
+        for item in items:
             try:
                 results.append(TrendOutput(
                     title=item.get("title", ""),

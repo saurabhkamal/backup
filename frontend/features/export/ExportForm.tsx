@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { exportService } from "@/services/export.service";
-import type { ExportDataType, ExportFormat, ExportJob } from "@/services/export.service";
+import type { ExportDataType, ExportFormat } from "@/services/export.service";
 import { formatDate } from "@/lib/utils";
 
 const DATA_TYPES: { value: ExportDataType; label: string; description: string }[] = [
@@ -13,12 +13,10 @@ const DATA_TYPES: { value: ExportDataType; label: string; description: string }[
   { value: "products", label: "Product Catalog", description: "Product listings, categories, and attributes" },
   { value: "insights", label: "AI Insights", description: "All AI-generated recommendations and their supporting data" },
   { value: "sentiment", label: "Sentiment Results", description: "Classified feedback with scores and product associations" },
-  { value: "trends", label: "Trend Predictions", description: "AI-forecasted trends with confidence and signal data" },
 ];
 
 const FORMATS: { value: ExportFormat; label: string; icon: string }[] = [
   { value: "csv", label: "CSV", icon: "📄" },
-  { value: "xlsx", label: "Excel (.xlsx)", icon: "📊" },
   { value: "json", label: "JSON", icon: "{ }" },
 ];
 
@@ -28,23 +26,18 @@ export function ExportForm() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [job, setJob] = useState<ExportJob | null>(null);
+  const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleExport() {
     setIsLoading(true);
     setError(null);
-    setJob(null);
+    setSuccess(false);
     try {
-      const result = await exportService.requestExport({
-        dataType,
-        format,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-      });
-      setJob(result);
-    } catch {
-      setError("Export request failed. Please try again.");
+      await exportService.downloadExport({ dataType, format });
+      setSuccess(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Export failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -104,7 +97,7 @@ export function ExportForm() {
               </div>
             </div>
 
-            {/* Date range */}
+            {/* Date range (informational — backend exports all data) */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="date-from" className="block text-[13px] font-semibold text-[#1A1A1A] mb-1.5">
@@ -174,48 +167,24 @@ export function ExportForm() {
               onClick={handleExport}
               className="w-full"
             >
-              Request Export
+              {isLoading ? "Preparing download…" : "Download Export"}
             </Button>
             <p className="text-[11px] text-[#8A8A8A] text-center mt-2">
-              Large exports are processed asynchronously and emailed when ready.
+              File downloads directly to your browser.
             </p>
           </div>
         </Card>
 
-        {/* Job result */}
         {error && (
           <div className="rounded-[6px] bg-[#CC3333]/10 border border-[#CC3333]/30 px-4 py-3 text-[13px] text-[#CC3333]">
             {error}
           </div>
         )}
 
-        {job && (
-          <Card>
-            <p className="text-[13px] font-semibold text-[#1A1A1A] mb-3">Export Queued</p>
-            <div className="space-y-2 text-[12px]">
-              <div className="flex justify-between">
-                <span className="text-[#8A8A8A]">Job ID</span>
-                <span className="font-mono text-[#4A4A4A]">{job.jobId.slice(0, 12)}…</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#8A8A8A]">Status</span>
-                <span className={`font-medium capitalize ${
-                  job.status === "complete" ? "text-[#2D9E6B]" :
-                  job.status === "failed" ? "text-[#CC3333]" : "text-[#E8940A]"
-                }`}>
-                  {job.status}
-                </span>
-              </div>
-            </div>
-            {job.downloadUrl && (
-              <a
-                href={job.downloadUrl}
-                className="mt-4 flex items-center justify-center gap-2 h-9 w-full rounded-[6px] bg-[#2D9E6B] text-white text-[13px] font-medium hover:bg-[#247d55] transition-colors"
-              >
-                ↓ Download File
-              </a>
-            )}
-          </Card>
+        {success && (
+          <div className="rounded-[6px] bg-[#2D9E6B]/10 border border-[#2D9E6B]/30 px-4 py-3 text-[13px] text-[#2D9E6B] font-medium">
+            ✓ Download started — check your browser downloads.
+          </div>
         )}
       </div>
     </div>

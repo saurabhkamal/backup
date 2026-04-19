@@ -116,6 +116,12 @@ export function LoginForm() {
           />
         </div>
 
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-[12px] text-[#0A66C2] hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+
         <Button
           type="submit"
           variant="primary"

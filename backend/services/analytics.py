@@ -62,6 +62,8 @@ class AnalyticsService:
     async def get_cohorts(
         self, org_id: str, cohort_by: str = "week", metric: str = "retention"
     ) -> CohortResponse:
-        # Placeholder — cohort analysis requires complex windowing queries
-        # Full implementation hooks into the BehaviorAnalysisAgent output
-        return CohortResponse(cohort_by=cohort_by, metric=metric, data=[])
+        result = await self.analytics.get_cohorts(org_id, weeks=6)
+        return CohortResponse(cohort_by=cohort_by, metric=metric, data=[result])
+
+    async def get_heatmap(self, org_id: str) -> dict:
+        return await self.analytics.get_heatmap(org_id)

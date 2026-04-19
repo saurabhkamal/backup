@@ -37,3 +37,24 @@ class UserRepository(BaseRepository[User]):
             .where(User.id == user_id)
             .values(last_login_at=datetime.now(timezone.utc))
         )
+
+    async def set_reset_token(self, user_id: str, token: str, expires_at: "datetime") -> None:
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(reset_token=token, reset_token_expires_at=expires_at)
+        )
+
+    async def get_by_reset_token(self, token: str) -> User | None:
+        result = await self.session.execute(
+            select(User).where(User.reset_token == token, User.deleted_at.is_(None))
+        )
+        return result.scalar_one_or_none()
+
+    async def update_password(self, user_id: str, hashed_password: str) -> None:
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(hashed_password=hashed_password, reset_token=None, reset_token_expires_at=None)
+        )
+        await self.session.commit()

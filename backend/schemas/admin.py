@@ -54,6 +54,7 @@ class ApiKeyCreatedResponse(ApiKeyResponse):
 class AuditLogResponse(BaseModel):
     id: str
     user_id: str | None
+    user_email: str | None = None
     action: str
     entity_type: str | None
     entity_id: str | None

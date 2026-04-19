@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { KpiGrid } from "@/features/dashboard/KpiGrid";
-import { InsightsSummaryCard } from "@/features/dashboard/InsightsSummaryCard";
+import { RevenueSparklineCard } from "@/features/dashboard/RevenueSparklineCard";
+import { TopRecommendationCard } from "@/features/dashboard/TopRecommendationCard";
+import { AgentStatusPanel } from "@/features/dashboard/AgentStatusPanel";
+import { FunnelMiniCard } from "@/features/dashboard/FunnelMiniCard";
+import { TrendingSignalCard } from "@/features/dashboard/TrendingSignalCard";
+import { TopProductsRevenueCard } from "@/features/dashboard/TopProductsRevenueCard";
+import { ActivityFeedCard } from "@/features/dashboard/ActivityFeedCard";
 import { SentimentSummaryCard } from "@/features/dashboard/SentimentSummaryCard";
-import { TopTrendsCard } from "@/features/dashboard/TopTrendsCard";
 
 export const metadata: Metadata = {
   title: "Dashboard — PulseIQ",
@@ -19,18 +24,31 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* KPI metrics row */}
+      {/* Row 1 — KPI tiles */}
       <KpiGrid />
 
-      {/* Lower grid: insights + sentiment + trends */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <InsightsSummaryCard />
-        </div>
-        <div className="space-y-6">
-          <SentimentSummaryCard />
-          <TopTrendsCard />
-        </div>
+      {/* Row 2 — Revenue sparkline + Conversion Funnel */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <RevenueSparklineCard />
+        <FunnelMiniCard />
+      </div>
+
+      {/* Row 3 — Top 5 Recommendations (wide) + Trending Signals */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <TopRecommendationCard />
+        <TrendingSignalCard />
+      </div>
+
+      {/* Row 4 — Top Products + Sentiment Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TopProductsRevenueCard />
+        <SentimentSummaryCard />
+      </div>
+
+      {/* Row 5 — Agent Status + Activity Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AgentStatusPanel />
+        <ActivityFeedCard />
       </div>
     </div>
   );

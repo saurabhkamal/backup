@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { authService } from "@/services/auth.service";
 
 const NAV_ITEMS = [
   {
@@ -51,6 +52,15 @@ const NAV_ITEMS = [
     ),
   },
   {
+    label: "Profile & Settings",
+    href: "/profile",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
+  },
+  {
     label: "Settings",
     href: "/settings",
     icon: (
@@ -67,8 +77,17 @@ interface AdminShellProps {
   orgName?: string;
 }
 
-export function AdminShell({ children, orgName = "Demo Corp" }: AdminShellProps) {
+export function AdminShell({ children, orgName }: AdminShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const session = authService.getSession();
+  const displayOrg = orgName ?? session?.orgName ?? "Organization";
+  const initials = (session?.name ?? "A").charAt(0).toUpperCase();
+
+  function handleLogout() {
+    authService.logout();
+    router.replace("/login");
+  }
 
   return (
     <div className="min-h-screen bg-[#F3F2EF]">
@@ -82,10 +101,21 @@ export function AdminShell({ children, orgName = "Demo Corp" }: AdminShellProps)
         </div>
         <div className="flex-1" />
         <div className="flex items-center gap-3">
-          <span className="text-[13px] text-[#8A8A8A]">{orgName}</span>
-          <div className="h-8 w-8 rounded-full bg-[#CC3333] flex items-center justify-center text-white text-[13px] font-semibold">
-            A
-          </div>
+          <span className="text-[13px] text-[#8A8A8A]">{displayOrg}</span>
+          <Link
+            href="/profile"
+            className="h-8 w-8 rounded-full bg-[#CC3333] flex items-center justify-center text-white text-[13px] font-semibold hover:bg-[#a82828] transition-colors"
+            title="Profile & Settings"
+          >
+            {initials}
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="text-[13px] text-[#8A8A8A] hover:text-[#CC3333] transition-colors"
+            title="Sign out"
+          >
+            Sign out
+          </button>
         </div>
       </header>
 

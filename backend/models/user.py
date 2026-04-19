@@ -38,6 +38,8 @@ class User(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reset_token: Mapped[str | None] = mapped_column(String(128))
+    reset_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # Relationships
     organization: Mapped["Organization"] = relationship("Organization", back_populates="users", lazy="noload")

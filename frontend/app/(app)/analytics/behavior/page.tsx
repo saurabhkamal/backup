@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FunnelChart } from "@/features/analytics/FunnelChart";
 import { CohortTable } from "@/features/analytics/CohortTable";
 import { ActivityHeatmap } from "@/features/analytics/ActivityHeatmap";
+import { BehaviorNarrativeCard } from "@/features/analytics/BehaviorNarrativeCard";
 
 export const metadata: Metadata = {
   title: "Behavior Analytics — PulseIQ",
@@ -16,6 +17,9 @@ export default function BehaviorPage() {
           Conversion funnels, cohort retention, and activity patterns.
         </p>
       </div>
+
+      {/* AI Behavior Narrative — sits above the charts */}
+      <BehaviorNarrativeCard />
 
       {/* Funnel + Heatmap row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

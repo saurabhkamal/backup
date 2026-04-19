@@ -1,5 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 
+// ─── Frontend types (used by hooks and components) ───────────────────────────
+
 export interface FunnelStep {
   step: string;
   count: number;
@@ -33,16 +35,78 @@ export interface HeatmapData {
   maxValue: number;
 }
 
+// ─── API response shapes ──────────────────────────────────────────────────────
+
+interface ApiFunnelStage {
+  stage: string;
+  count: number;
+  drop_off_pct: number;
+}
+
+interface ApiBehaviorResponse {
+  funnel: ApiFunnelStage[];
+  cohorts: unknown[];
+  top_products: unknown[];
+  period: { start: string; end: string };
+  heatmap_url: string | null;
+}
+
+interface ApiCohortResult {
+  cohort_by: string;
+  metric: string;
+  data: CohortData[];  // first element is the cohort table
+}
+
+// ─── Mappers ─────────────────────────────────────────────────────────────────
+
+function mapFunnel(raw: ApiBehaviorResponse): FunnelData {
+  const stages = raw.funnel ?? [];
+  const topCount = stages[0]?.count ?? 1;
+  const steps: FunnelStep[] = stages.map((s) => ({
+    step: s.stage.replace("_", " "),
+    count: s.count,
+    conversionRate: Math.round((s.count / Math.max(topCount, 1)) * 100),
+  }));
+  const last = stages[stages.length - 1]?.count ?? 0;
+  return {
+    steps,
+    overallConversion: Math.round((last / Math.max(topCount, 1)) * 100),
+  };
+}
+
+// ─── Service ─────────────────────────────────────────────────────────────────
+
+export interface BehaviorNarrative {
+  id: string;
+  type: string;
+  summary: string;
+  key_findings: string[];
+  bottleneck_stage: string | null;
+  model_used: string | null;
+  generated_at: string;
+}
+
 export const analyticsService = {
-  getFunnelData(): Promise<FunnelData> {
-    return apiClient.get<FunnelData>("/analytics/behavior/funnel");
+  async getBehaviorNarrative(): Promise<BehaviorNarrative | null> {
+    try {
+      return await apiClient.get<BehaviorNarrative>("/analytics/behavior/narrative");
+    } catch {
+      return null;
+    }
   },
 
-  getCohortData(): Promise<CohortData> {
-    return apiClient.get<CohortData>("/analytics/behavior/cohorts");
+  async getFunnelData(): Promise<FunnelData> {
+    const raw = await apiClient.get<ApiBehaviorResponse>("/analytics/behavior");
+    return mapFunnel(raw);
   },
 
-  getHeatmapData(): Promise<HeatmapData> {
-    return apiClient.get<HeatmapData>("/analytics/behavior/heatmap");
+  async getCohortData(): Promise<CohortData> {
+    const raw = await apiClient.get<ApiCohortResult>("/analytics/cohorts");
+    // backend returns { data: [{ weeks, rows }] }
+    return raw.data?.[0] ?? { weeks: [], rows: [] };
+  },
+
+  async getHeatmapData(): Promise<HeatmapData> {
+    return apiClient.get<HeatmapData>("/analytics/heatmap");
   },
 };

@@ -32,15 +32,44 @@ class ApiClient {
     return url.toString();
   }
 
+  private getToken(): string | null {
+    return typeof window !== "undefined" ? localStorage.getItem("piq_access_token") : null;
+  }
+
+  private async tryRefreshToken(): Promise<string | null> {
+    const refreshToken =
+      typeof window !== "undefined" ? localStorage.getItem("piq_refresh_token") : null;
+    if (!refreshToken) return null;
+    try {
+      const res = await fetch(`${this.baseUrl}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.access_token) {
+        localStorage.setItem("piq_access_token", data.access_token);
+        if (data.refresh_token) {
+          localStorage.setItem("piq_refresh_token", data.refresh_token);
+        }
+        return data.access_token as string;
+      }
+    } catch {
+      // refresh failed — caller will redirect to login
+    }
+    return null;
+  }
+
   private async request<T>(
     path: string,
-    options: RequestOptions = {}
+    options: RequestOptions = {},
+    isRetry = false
   ): Promise<T> {
     const { params, ...fetchOptions } = options;
     const url = this.buildUrl(path, params);
 
-    const token =
-      typeof window !== "undefined" ? localStorage.getItem("piq_access_token") : null;
+    const token = this.getToken();
 
     const response = await fetch(url, {
       ...fetchOptions,
@@ -51,6 +80,21 @@ class ApiClient {
       },
       credentials: "include",
     });
+
+    // Auto-refresh on 401: try once, then redirect to login
+    if (response.status === 401 && !isRetry && path !== "/auth/refresh") {
+      const newToken = await this.tryRefreshToken();
+      if (newToken) {
+        return this.request<T>(path, options, true);
+      }
+      // Refresh failed — clear session and redirect
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("piq_access_token");
+        localStorage.removeItem("piq_refresh_token");
+        localStorage.removeItem("piq_user");
+        window.location.href = "/login";
+      }
+    }
 
     if (!response.ok) {
       let errorBody: { error?: ApiError } = {};

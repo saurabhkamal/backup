@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.logging import get_logger
 from repositories.sentiment import SentimentRepository
-from schemas.sentiment import SentimentResponse, SentimentSummary, SentimentResultResponse
+from schemas.sentiment import SentimentResponse, SentimentSummary, SentimentResultResponse, TopProductsResponse, ProductSentimentItem
 
 logger = get_logger(__name__)
 
@@ -32,7 +32,7 @@ class SentimentService:
         )
         return SentimentResponse(
             summary=SentimentSummary(**summary_data),
-            data=[SentimentResultResponse.model_validate(r) for r in rows],
+            data=[SentimentResultResponse(**r) for r in rows],
             total=total,
             page=page,
             limit=page_size,
@@ -41,3 +41,10 @@ class SentimentService:
     async def get_summary(self, org_id: str) -> SentimentSummary:
         data = await self.repo.get_summary(org_id)
         return SentimentSummary(**data)
+
+    async def get_top_products(self, org_id: str, limit: int = 5) -> TopProductsResponse:
+        data = await self.repo.get_top_products(org_id, limit=limit)
+        return TopProductsResponse(
+            positive=[ProductSentimentItem(**p) for p in data["positive"]],
+            negative=[ProductSentimentItem(**p) for p in data["negative"]],
+        )

@@ -94,6 +94,19 @@ export interface SentimentSummary {
   negative: number;
   averageScore: number;
   total: number;
+  lastRun: string | null;
+  modelUsed: string | null;
+}
+
+export interface SentimentTopProduct {
+  name: string;
+  count: number;
+  avgScore: number;
+}
+
+export interface SentimentTopProductsData {
+  positive: SentimentTopProduct[];
+  negative: SentimentTopProduct[];
 }
 
 // ─── Trends ──────────────────────────────────────────────────────────────────
@@ -104,8 +117,44 @@ export interface TrendPrediction {
   id: string;
   trendName: string;
   description: string;
+  category: string | null;
   signalStrength: SignalStrength;
   confidence: number;
   forecastPeriod: string;
+  horizonDays: number;
   createdAt: string;
+}
+
+// ─── Dashboard enhanced widgets ───────────────────────────────────────────────
+
+export interface SparklinePoint {
+  day: string;
+  revenue: number;
+}
+
+export interface TopProductRevenue {
+  rank: number;
+  name: string;
+  revenue: number;
+  orders: number;
+  barPct: number;
+}
+
+export type AgentStatusValue = "active" | "idle" | "never";
+
+export interface AgentStatus {
+  agent: string;
+  description: string;
+  modelUsed: string;
+  lastRun: string | null;
+  itemCount: number;
+  status: AgentStatusValue;
+}
+
+export interface ActivityFeedItem {
+  id: string;
+  agent: string;
+  description: string;
+  timestamp: string | null;
+  icon: string;
 }

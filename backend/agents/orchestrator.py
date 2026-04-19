@@ -13,8 +13,10 @@ from repositories.analytics import AnalyticsRepository
 from repositories.sentiment import SentimentRepository
 from repositories.trends import TrendRepository
 from repositories.insights import InsightRepository
+from repositories.narratives import NarrativeRepository
 from models.trend import TrendPrediction
 from models.insight import Insight
+from models.narrative import NarrativeSummary
 from .behavior_agent import BehaviorAnalysisAgent
 from .trend_agent import TrendPredictionAgent
 from .recommendation_agent import RecommendationAgent
@@ -55,6 +57,17 @@ class Orchestrator:
                 top_products=top_products,
                 cohort_summary=[],
             )
+            # Persist behavior narrative
+            narrative_repo = NarrativeRepository(self.session)
+            await narrative_repo.create(NarrativeSummary(
+                organization_id=self.org_id,
+                type="behavior_analysis",
+                summary=behavior_output.summary,
+                key_findings=behavior_output.key_findings,
+                bottleneck_stage=behavior_output.bottleneck_stage,
+                model_used="gpt-4o",
+                generated_at=now,
+            ))
             await self._update_job(job_id, "processing", 33)
 
             # ── Step 2: Trend Prediction ────────────────────────────────

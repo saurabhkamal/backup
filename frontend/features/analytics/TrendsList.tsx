@@ -76,6 +76,11 @@ export function TrendsList() {
                     {trend.trendName}
                   </h3>
                   <Badge variant="ai">AI</Badge>
+                  {trend.category && (
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EAE9E4] text-[#4A4A4A] capitalize">
+                      {trend.category}
+                    </span>
+                  )}
                   <Badge variant={SIGNAL_VARIANT[trend.signalStrength]}>
                     {trend.signalStrength.charAt(0).toUpperCase() + trend.signalStrength.slice(1)} Signal
                   </Badge>

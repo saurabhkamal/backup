@@ -12,6 +12,19 @@ class SentimentSummary(BaseModel):
     negative_pct: float
     average_score: float
     total: int
+    last_run: datetime | None = None
+    model_used: str | None = None
+
+
+class ProductSentimentItem(BaseModel):
+    name: str
+    count: int
+    avg_score: float
+
+
+class TopProductsResponse(BaseModel):
+    positive: list[ProductSentimentItem]
+    negative: list[ProductSentimentItem]
 
 
 class SentimentResultResponse(BaseModel):

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SentimentOverview } from "@/features/sentiment/SentimentOverview";
+import { SentimentSummaryCard } from "@/features/sentiment/SentimentSummaryCard";
+import { SentimentTopProducts } from "@/features/sentiment/SentimentTopProducts";
 import { SentimentTable } from "@/features/sentiment/SentimentTable";
 
 export const metadata: Metadata = {
@@ -15,7 +16,14 @@ export default function SentimentPage() {
           Customer feedback classified by AI — positive, neutral, and negative.
         </p>
       </div>
-      <SentimentOverview />
+
+      {/* AI attribution + donut chart + stat breakdown */}
+      <SentimentSummaryCard />
+
+      {/* Top positive & negative products */}
+      <SentimentTopProducts />
+
+      {/* Full feedback results table */}
       <SentimentTable />
     </div>
   );

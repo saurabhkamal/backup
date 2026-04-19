@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { TopNav } from "./TopNav";
 import { Sidebar } from "./Sidebar";
 import { authService } from "@/services/auth.service";
+import { canAccess } from "@/lib/rbac";
 import type { User } from "@/types";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
 
@@ -18,9 +20,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
+    // RBAC: redirect to access-denied if role cannot access this route
+    if (!canAccess(pathname, stored.role)) {
+      router.replace("/access-denied");
+      return;
+    }
     setUser(stored);
     setChecked(true);
-  }, [router]);
+  }, [router, pathname]);
 
   if (!checked) {
     return (

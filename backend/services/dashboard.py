@@ -13,7 +13,7 @@ from repositories.trends import TrendRepository
 from models.dashboard import Dashboard
 from repositories.base import BaseRepository
 from schemas.dashboard import DashboardCreate, DashboardUpdate, DashboardResponse
-from schemas.analytics import KpiMetric
+from schemas.analytics import KpiMetric, SparklinePoint, TopProductRevenueItem, AgentStatusItem, ActivityFeedItem
 from schemas.common import PaginatedResponse, PaginationMeta
 
 logger = get_logger(__name__)
@@ -99,3 +99,23 @@ class DashboardService:
         if not dash or dash.organization_id != org_id:
             raise NotFoundError("Dashboard not found")
         dash.deleted_at = datetime.now(timezone.utc)
+
+    async def get_revenue_sparkline(self, org_id: str, days: int = 30) -> list[SparklinePoint]:
+        """Daily revenue for the last N days."""
+        points = await self.analytics.get_revenue_sparkline(org_id, days)
+        return [SparklinePoint(**p) for p in points]
+
+    async def get_top_products_revenue(self, org_id: str, limit: int = 5) -> list[TopProductRevenueItem]:
+        """Top products by revenue over the last 30 days."""
+        rows = await self.analytics.get_top_products_revenue(org_id, limit)
+        return [TopProductRevenueItem(**r) for r in rows]
+
+    async def get_agent_status(self, org_id: str) -> list[AgentStatusItem]:
+        """Last-run status for each of the 4 AI agents."""
+        rows = await self.analytics.get_agent_status(org_id)
+        return [AgentStatusItem(**r) for r in rows]
+
+    async def get_activity_feed(self, org_id: str, limit: int = 8) -> list[ActivityFeedItem]:
+        """Recent AI activity events, newest first."""
+        rows = await self.analytics.get_activity_feed(org_id, limit)
+        return [ActivityFeedItem(**r) for r in rows]

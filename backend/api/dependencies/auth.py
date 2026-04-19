@@ -72,5 +72,16 @@ def require_analyst_or_above(user: Annotated[CurrentUser, Depends(get_current_us
 
 
 # Type aliases for convenience
-AdminUser = Annotated[CurrentUser, Depends(require_admin)]
-AnyUser = Annotated[CurrentUser, Depends(get_current_user)]
+AdminUser    = Annotated[CurrentUser, Depends(require_admin)]
+AnalystUser  = Annotated[CurrentUser, Depends(require_analyst_or_above)]
+AnyUser      = Annotated[CurrentUser, Depends(get_current_user)]
+
+
+def require_marketer_or_above(user: Annotated[CurrentUser, Depends(get_current_user)]) -> CurrentUser:
+    """Admin, Analyst, or Marketer."""
+    if user.role not in ("admin", "analyst", "marketer"):
+        raise ForbiddenError("Analyst, Marketer, or Admin role required")
+    return user
+
+
+MarketerUser = Annotated[CurrentUser, Depends(require_marketer_or_above)]
